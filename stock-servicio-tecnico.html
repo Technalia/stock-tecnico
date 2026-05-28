@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock · Servicio Técnico</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3248;
+    --accent: #4f8ef7;
+    --accent2: #38d9a9;
+    --warn: #f7964f;
+    --danger: #f75f5f;
+    --text: #e8eaf6;
+    --muted: #7b82a8;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  /* LOGIN */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 60% 40%, #1a2340 0%, #0f1117 70%);
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+  .login-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .login-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .login-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 36px;
+  }
+  .login-label {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .login-select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    appearance: none;
+    cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+
+  /* MAIN APP */
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-brand {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+  }
+  .user-name { font-size: 13px; font-weight: 600; }
+  .btn-logout {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .btn-logout:hover { color: var(--text); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* CONTENT */
+  .content { padding: 20px; max-width: 900px; margin: 0 auto; width: 100%; flex: 1; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* FORM */
+  .form-grid { display: grid; gap: 12px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media(max-width:600px) {
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .form-input, .form-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 10px 13px;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .form-select { appearance: none; cursor: pointer; }
+  textarea.form-input { resize: vertical; min-height: 70px; }
+
+  /* BUTTONS */
+  .btn {
+    border: none;
+    border-radius: 9px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-green { background: var(--accent2); color: #0f1117; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { font-size: 12px; padding: 6px 12px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 10px 14px;
+    text-align: left;
+  }
+  td { padding: 11px 14px; border-top: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: rgba(79,142,247,0.04); }
+  .mono { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .badge-green { background: rgba(56,217,169,0.15); color: var(--accent2); }
+  .badge-warn { background: rgba(247,150,79,0.15); color: var(--warn); }
+  .badge-danger { background: rgba(247,95,95,0.15); color: var(--danger); }
+
+  /* STOCK INDICATORS */
+  .stock-num { font-family: var(--mono); font-weight: 500; }
+  .stock-ok { color: var(--accent2); }
+  .stock-low { color: var(--warn); }
+  .stock-zero { color: var(--danger); }
+
+  /* STATS ROW */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .stat-value { font-size: 28px; font-weight: 700; font-family: var(--mono); }
+  .stat-blue { color: var(--accent); }
+  .stat-green { color: var(--accent2); }
+  .stat-warn { color: var(--warn); }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 999;
+    transition: transform 0.3s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.success { border-color: var(--accent2); color: var(--accent2); }
+  #toast.error { border-color: var(--danger); color: var(--danger); }
+
+  /* LOADING */
+  .loading { text-align: center; color: var(--muted); padding: 40px; font-size: 14px; }
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 8px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px; font-size: 14px; }
+
+  /* SEARCH */
+  .search-wrap { position: relative; margin-bottom: 14px; }
+  .search-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 10px 13px 10px 36px;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; pointer-events: none; }
+
+  /* AUTOCOMPLETE */
+  .autocomplete-wrap { position: relative; }
+  .autocomplete-list {
+    position: absolute;
+    top: 100%;
+    left: 0; right: 0;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 9px;
+    z-index: 200;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-top: 4px;
+  }
+  .autocomplete-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover { background: var(--surface); }
+  .autocomplete-ref { font-family: var(--mono); color: var(--accent); font-size: 12px; }
+  .autocomplete-desc { color: var(--text); }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .section-title { font-size: 18px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">⚙ Servicio Técnico</div>
+    <div class="login-title">Control de Stock</div>
+    <div class="login-sub">Selecciona tu nombre para entrar</div>
+    <label class="login-label">Técnico</label>
+    <select class="login-select" id="login-select">
+      <option value="">Cargando usuarios...</option>
+    </select>
+    <button class="btn-primary" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">⚙ Stock</div>
+    <div class="topbar-user">
+      <div class="avatar" id="avatar-initial">?</div>
+      <div class="user-name" id="topbar-name">-</div>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <div class="tab active" onclick="showSection('dashboard')">📊 Inicio</div>
+    <div class="tab" onclick="showSection('stock')">📦 Stock</div>
+    <div class="tab" onclick="showSection('salida')">📤 Salida</div>
+    <div class="tab" onclick="showSection('devolucion')">↩️ Devolución</div>
+    <div class="tab" onclick="showSection('pedidos')">🛒 Pedidos</div>
+    <div class="tab" onclick="showSection('historial')">📋 Historial</div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Referencias</div><div class="stat-value stat-blue" id="stat-refs">-</div></div>
+        <div class="stat-card"><div class="stat-label">Sin stock</div><div class="stat-value stat-warn" id="stat-zero">-</div></div>
+        <div class="stat-card"><div class="stat-label">Pedidos pend.</div><div class="stat-value stat-green" id="stat-ped">-</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚠️ Piezas sin stock</div>
+        <div id="dash-zero-list"><div class="loading"><span class="spinner"></span>Cargando...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🕐 Últimos movimientos</div>
+        <div id="dash-mov-list"><div class="loading"><span class="spinner"></span>Cargando...</div></div>
+      </div>
+    </div>
+
+    <!-- STOCK -->
+    <div class="section" id="sec-stock">
+      <div class="section-header">
+        <div class="section-title">📦 Stock actual</div>
+        <button class="btn btn-accent" onclick="showAddPieza()">+ Nueva pieza</button>
+      </div>
+
+      <div class="card" id="add-pieza-card" style="display:none;">
+        <div class="card-title">➕ Añadir nueva pieza</div>
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Referencia</label>
+            <input class="form-input" id="np-ref" placeholder="Ej: REF-001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descripción</label>
+            <input class="form-input" id="np-desc" placeholder="Ej: Resistencia calefactora">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;">
+          <button class="btn btn-green" onclick="addPieza()">✓ Guardar</button>
+          <button class="btn btn-ghost" onclick="hideAddPieza()">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="stock-search" placeholder="Buscar por referencia o descripción..." oninput="renderStock()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Referencia</th><th>Descripción</th><th>Cantidad</th><th>Mínimo</th><th>Estado</th></tr></thead>
+            <tbody id="stock-tbody"><tr><td colspan="5"><div class="loading"><span class="spinner"></span>Cargando...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALIDA -->
+    <div class="section" id="sec-salida">
+      <div class="section-title" style="margin-bottom:16px;">📤 Registrar salida de material</div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-grid form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Pieza / Referencia</label>
+              <div class="autocomplete-wrap">
+                <input class="form-input" id="sal-search" placeholder="Escribe referencia o descripción..." oninput="showAutocomplete('sal')" autocomplete="off">
+                <div class="autocomplete-list" id="sal-autocomplete" style="display:none;"></div>
+                <input type="hidden" id="sal-ref">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cantidad</label>
+              <input class="form-input" id="sal-cant" type="number" min="1" value="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nº de Aviso / Reparación</label>
+            <input class="form-input" id="sal-aviso" placeholder="Ej: AV-2024-001 o número de aviso">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notas (opcional)</label>
+            <textarea class="form-input" id="sal-notas" placeholder="Cualquier observación..."></textarea>
+          </div>
+          <button class="btn btn-warn" onclick="registrarSalida()" style="width:fit-content;">📤 Registrar salida</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEVOLUCIÓN -->
+    <div class="section" id="sec-devolucion">
+      <div class="section-title" style="margin-bottom:16px;">↩️ Registrar devolución</div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-grid form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Pieza / Referencia</label>
+              <div class="autocomplete-wrap">
+                <input class="form-input" id="dev-search" placeholder="Escribe referencia o descripción..." oninput="showAutocomplete('dev')" autocomplete="off">
+                <div class="autocomplete-list" id="dev-autocomplete" style="display:none;"></div>
+                <input type="hidden" id="dev-ref">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cantidad</label>
+              <input class="form-input" id="dev-cant" type="number" min="1" value="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nº de Aviso</label>
+            <input class="form-input" id="dev-aviso" placeholder="Ej: AV-2024-001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Motivo de la devolución</label>
+            <textarea class="form-input" id="dev-notas" placeholder="Ej: No era la pieza correcta..."></textarea>
+          </div>
+          <button class="btn btn-green" onclick="registrarDevolucion()" style="width:fit-content;">↩️ Registrar devolución</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PEDIDOS -->
+    <div class="section" id="sec-pedidos">
+      <div class="section-title" style="margin-bottom:16px;">🛒 Pedidos a proveedor</div>
+
+      <div class="card">
+        <div class="card-title">➕ Nuevo pedido</div>
+        <div class="form-grid">
+          <div class="form-grid form-grid-3">
+            <div class="form-group">
+              <label class="form-label">Referencia</label>
+              <input class="form-input" id="ped-ref" placeholder="Referencia pieza">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Descripción</label>
+              <input class="form-input" id="ped-desc" placeholder="Descripción">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cantidad</label>
+              <input class="form-input" id="ped-cant" type="number" min="1" value="1">
+            </div>
+          </div>
+          <button class="btn btn-accent" onclick="hacerPedido()" style="width:fit-content;">🛒 Hacer pedido</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Pedidos pendientes</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Referencia</th><th>Descripción</th><th>Cant.</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="pedidos-tbody"><tr><td colspan="6"><div class="loading"><span class="spinner"></span>Cargando...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="section" id="sec-historial">
+      <div class="section-header">
+        <div class="section-title">📋 Historial de movimientos</div>
+        <select class="form-select" id="hist-filter" style="width:auto;" onchange="renderHistorial()">
+          <option value="">Todos</option>
+          <option value="Salida">Solo salidas</option>
+          <option value="Devolución">Solo devoluciones</option>
+          <option value="Entrada">Solo entradas</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Técnico</th><th>Tipo</th><th>Referencia</th><th>Cant.</th><th>Aviso</th><th>Notas</th></tr></thead>
+            <tbody id="hist-tbody"><tr><td colspan="7"><div class="loading"><span class="spinner"></span>Cargando...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxPmg7HR14H59W55ei8_tUe1MmztK-qkNZGEPu26KnntEZKqg_eyRw5ru6Buyp4FIL3/exec';
+
+let currentUser = null;
+let stockData = [];
+let movData = [];
+let pedidosData = [];
+
+// ---- UTILS ----
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type ? `show ${type}` : 'show';
+  setTimeout(() => t.className = '', 2800);
+}
+
+function fmt(fecha) {
+  if (!fecha) return '-';
+  const d = new Date(fecha);
+  if (isNaN(d)) return fecha;
+  return d.toLocaleString('es-ES', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+async function apiFetch(params, body=null) {
+  const url = API + '?action=' + params;
+  if (body) {
+    const r = await fetch(url, { method:'POST', body: JSON.stringify(body) });
+    return r.json();
+  } else {
+    const r = await fetch(url);
+    return r.json();
+  }
+}
+
+// ---- LOGIN ----
+async function loadUsuarios() {
+  try {
+    const data = await apiFetch('getUsuarios');
+    const sel = document.getElementById('login-select');
+    sel.innerHTML = '<option value="">— Selecciona tu nombre —</option>';
+    data.slice(1).forEach(row => {
+      if (row[1]) sel.innerHTML += `<option value="${row[1]}">${row[1]}</option>`;
+    });
+  } catch(e) {
+    document.getElementById('login-select').innerHTML = '<option value="">Error cargando usuarios</option>';
+  }
+}
+
+function doLogin() {
+  const sel = document.getElementById('login-select');
+  if (!sel.value) { showToast('Selecciona tu nombre primero', 'error'); return; }
+  currentUser = sel.value;
+  document.getElementById('topbar-name').textContent = currentUser;
+  document.getElementById('avatar-initial').textContent = currentUser[0].toUpperCase();
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  loadAll();
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+// ---- NAVIGATION ----
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'historial') renderHistorial();
+  if (id === 'pedidos') renderPedidos();
+  if (id === 'stock') renderStock();
+  if (id === 'salida' || id === 'devolucion') populateRefs();
+  if (id === 'dashboard') renderDashboard();
+}
+
+// ---- LOAD ALL ----
+async function loadAll() {
+  try {
+    const [s, m, p] = await Promise.all([
+      apiFetch('getStock'),
+      apiFetch('getMovimientos'),
+      apiFetch('getPedidos')
+    ]);
+    stockData = s.slice(1).filter(r => r[1]);
+    movData = m.slice(1).filter(r => r[0]).reverse();
+    pedidosData = p.slice(1).filter(r => r[1]);
+    renderDashboard();
+    renderStock();
+    renderHistorial();
+    renderPedidos();
+    populateRefs();
+  } catch(e) {
+    showToast('Error conectando con la base de datos', 'error');
+  }
+}
+
+// ---- DASHBOARD ----
+function renderDashboard() {
+  const zeros = stockData.filter(r => Number(r[3]) <= 0);
+  const lowStock = stockData.filter(r => {
+    const qty = Number(r[3]);
+    const min = Number(r[4]);
+    return qty > 0 && min > 0 && qty <= min;
+  });
+  const pending = pedidosData.filter(r => r[4] === 'Pendiente');
+  document.getElementById('stat-refs').textContent = stockData.length;
+  document.getElementById('stat-zero').textContent = zeros.length + lowStock.length;
+  document.getElementById('stat-ped').textContent = pending.length;
+
+  const zeroEl = document.getElementById('dash-zero-list');
+  const alertList = [...zeros, ...lowStock];
+  if (alertList.length === 0) {
+    zeroEl.innerHTML = '<div class="empty">✅ Todo el stock está bien</div>';
+  } else {
+    zeroEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Referencia</th><th>Descripción</th><th>Cantidad</th><th>Mínimo</th></tr></thead><tbody>' +
+      zeros.map(r => `<tr><td class="mono">${r[1]}</td><td>${r[2]}</td><td><span class="stock-num stock-zero">${r[3]}</span></td><td>${r[4]||'-'}</td></tr>`).join('') +
+      lowStock.map(r => `<tr><td class="mono">${r[1]}</td><td>${r[2]}</td><td><span class="stock-num stock-low">${r[3]}</span></td><td>${r[4]}</td></tr>`).join('') +
+      '</tbody></table></div>';
+  }
+
+  const movEl = document.getElementById('dash-mov-list');
+  const last = movData.slice(0, 8);
+  if (last.length === 0) {
+    movEl.innerHTML = '<div class="empty">Sin movimientos aún</div>';
+  } else {
+    movEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Técnico</th><th>Tipo</th><th>Referencia</th><th>Aviso</th></tr></thead><tbody>' +
+      last.map(r => `<tr><td class="mono" style="font-size:11px;">${fmt(r[0])}</td><td>${r[1]}</td><td>${typeBadge(r[2])}</td><td class="mono">${r[3]}</td><td>${r[5]||'-'}</td></tr>`).join('') +
+      '</tbody></table></div>';
+  }
+}
+
+// ---- STOCK ----
+function renderStock() {
+  const tbody = document.getElementById('stock-tbody');
+  const q = (document.getElementById('stock-search')?.value || '').toLowerCase();
+  let data = stockData;
+  if (q) data = data.filter(r => String(r[1]).toLowerCase().includes(q) || String(r[2]).toLowerCase().includes(q));
+  if (data.length === 0) { tbody.innerHTML = '<tr><td colspan="5"><div class="empty">Sin resultados</div></td></tr>'; return; }
+  tbody.innerHTML = data.map(r => {
+    const qty = Number(r[3]);
+    const min = Number(r[4]);
+    const isLow = min > 0 && qty <= min && qty > 0;
+    const cls = qty <= 0 ? 'stock-zero' : isLow ? 'stock-low' : 'stock-ok';
+    const badge = qty <= 0 ? '<span class="badge badge-danger">Sin stock</span>' : isLow ? '<span class="badge badge-warn">Stock bajo</span>' : '<span class="badge badge-green">OK</span>';
+    return `<tr><td class="mono">${r[1]}</td><td>${r[2]}</td><td><span class="stock-num ${cls}">${qty}</span></td><td class="mono" style="color:var(--muted)">${min||'-'}</td><td>${badge}</td></tr>`;
+  }).join('');
+}
+
+function showAddPieza() { document.getElementById('add-pieza-card').style.display='block'; }
+function hideAddPieza() { document.getElementById('add-pieza-card').style.display='none'; }
+
+async function addPieza() {
+  const ref = document.getElementById('np-ref').value.trim();
+  const desc = document.getElementById('np-desc').value.trim();
+  if (!ref || !desc) { showToast('Rellena referencia y descripción', 'error'); return; }
+  try {
+    await apiFetch('addPieza', { referencia: ref, descripcion: desc });
+    showToast('Pieza añadida correctamente', 'success');
+    document.getElementById('np-ref').value = '';
+    document.getElementById('np-desc').value = '';
+    hideAddPieza();
+    await loadAll();
+  } catch(e) { showToast('Error al guardar', 'error'); }
+}
+
+// ---- AUTOCOMPLETE ----
+function showAutocomplete(prefix) {
+  const q = document.getElementById(prefix + '-search').value.toLowerCase();
+  const list = document.getElementById(prefix + '-autocomplete');
+  if (q.length < 1) { list.style.display = 'none'; return; }
+  const matches = stockData.filter(r => String(r[1]).toLowerCase().includes(q) || String(r[2]).toLowerCase().includes(q)).slice(0, 10);
+  if (matches.length === 0) { list.style.display = 'none'; return; }
+  list.innerHTML = matches.map(r => `
+    <div class="autocomplete-item" onclick="selectRef('${prefix}','${r[1]}','${r[2]}')">
+      <div class="autocomplete-ref">${r[1]}</div>
+      <div class="autocomplete-desc">${r[2]}</div>
+    </div>`).join('');
+  list.style.display = 'block';
+}
+
+function selectRef(prefix, ref, desc) {
+  document.getElementById(prefix + '-search').value = ref + ' · ' + desc;
+  document.getElementById(prefix + '-ref').value = ref;
+  document.getElementById(prefix + '-autocomplete').style.display = 'none';
+}
+
+document.addEventListener('click', e => {
+  ['sal','dev'].forEach(p => {
+    const list = document.getElementById(p + '-autocomplete');
+    if (list && !list.contains(e.target) && e.target.id !== p+'-search') {
+      list.style.display = 'none';
+    }
+  });
+});
+
+function populateRefs() {} // kept for compatibility
+
+// ---- SALIDA ----
+async function registrarSalida() {
+  const ref = document.getElementById('sal-ref').value;
+  const cant = parseInt(document.getElementById('sal-cant').value);
+  const aviso = document.getElementById('sal-aviso').value.trim();
+  const notas = document.getElementById('sal-notas').value.trim();
+  if (!ref) { showToast('Selecciona una pieza', 'error'); return; }
+  if (!cant || cant < 1) { showToast('Cantidad no válida', 'error'); return; }
+  if (!aviso) { showToast('Indica el número de aviso', 'error'); return; }
+  const pieza = stockData.find(r => r[1] === ref);
+  if (pieza && Number(pieza[3]) < cant) { showToast('No hay suficiente stock', 'error'); return; }
+  try {
+    await apiFetch('addMovimiento', {
+      fecha: new Date().toISOString(), usuario: currentUser,
+      tipo: 'Salida', referencia: ref, cantidad: cant, aviso, notas
+    });
+    showToast('Salida registrada ✓', 'success');
+    document.getElementById('sal-aviso').value = '';
+    document.getElementById('sal-notas').value = '';
+    document.getElementById('sal-cant').value = 1;
+    await loadAll();
+  } catch(e) { showToast('Error al registrar', 'error'); }
+}
+
+// ---- DEVOLUCIÓN ----
+async function registrarDevolucion() {
+  const ref = document.getElementById('dev-ref').value;
+  const cant = parseInt(document.getElementById('dev-cant').value);
+  const aviso = document.getElementById('dev-aviso').value.trim();
+  const notas = document.getElementById('dev-notas').value.trim();
+  if (!ref) { showToast('Selecciona una pieza', 'error'); return; }
+  if (!cant || cant < 1) { showToast('Cantidad no válida', 'error'); return; }
+  try {
+    await apiFetch('addMovimiento', {
+      fecha: new Date().toISOString(), usuario: currentUser,
+      tipo: 'Devolución', referencia: ref, cantidad: cant, aviso, notas
+    });
+    showToast('Devolución registrada ✓', 'success');
+    document.getElementById('dev-aviso').value = '';
+    document.getElementById('dev-notas').value = '';
+    document.getElementById('dev-cant').value = 1;
+    await loadAll();
+  } catch(e) { showToast('Error al registrar', 'error'); }
+}
+
+// ---- PEDIDOS ----
+async function hacerPedido() {
+  const ref = document.getElementById('ped-ref').value.trim();
+  const desc = document.getElementById('ped-desc').value.trim();
+  const cant = parseInt(document.getElementById('ped-cant').value);
+  if (!ref || !desc) { showToast('Rellena referencia y descripción', 'error'); return; }
+  if (!cant || cant < 1) { showToast('Cantidad no válida', 'error'); return; }
+  try {
+    await apiFetch('addPedido', {
+      fecha: new Date().toISOString(), referencia: ref, descripcion: desc, cantidad: cant
+    });
+    showToast('Pedido registrado ✓', 'success');
+    document.getElementById('ped-ref').value = '';
+    document.getElementById('ped-desc').value = '';
+    document.getElementById('ped-cant').value = 1;
+    await loadAll();
+  } catch(e) { showToast('Error al registrar', 'error'); }
+}
+
+async function recibirPedido(ref, cant) {
+  try {
+    await apiFetch('recibirPedido', { referencia: ref, cantidad: Number(cant) });
+    showToast('Material recibido y stock actualizado ✓', 'success');
+    await loadAll();
+  } catch(e) { showToast('Error al marcar como recibido', 'error'); }
+}
+
+function renderPedidos() {
+  const tbody = document.getElementById('pedidos-tbody');
+  const pending = pedidosData.filter(r => r[4] === 'Pendiente');
+  if (pending.length === 0) { tbody.innerHTML = '<tr><td colspan="6"><div class="empty">No hay pedidos pendientes</div></td></tr>'; return; }
+  tbody.innerHTML = pending.map(r => `
+    <tr>
+      <td class="mono" style="font-size:11px;">${fmt(r[0])}</td>
+      <td class="mono">${r[1]}</td>
+      <td>${r[2]}</td>
+      <td>${r[3]}</td>
+      <td><span class="badge badge-warn">Pendiente</span></td>
+      <td><button class="btn btn-green btn-sm" onclick="recibirPedido('${r[1]}',${r[3]})">✓ Recibido</button></td>
+    </tr>`).join('');
+}
+
+// ---- HISTORIAL ----
+function typeBadge(tipo) {
+  if (tipo === 'Salida') return '<span class="badge badge-warn">Salida</span>';
+  if (tipo === 'Devolución') return '<span class="badge badge-blue">Devolución</span>';
+  if (tipo === 'Entrada') return '<span class="badge badge-green">Entrada</span>';
+  return `<span class="badge">${tipo}</span>`;
+}
+
+function renderHistorial() {
+  const filter = document.getElementById('hist-filter')?.value || '';
+  const tbody = document.getElementById('hist-tbody');
+  let data = movData;
+  if (filter) data = data.filter(r => r[2] === filter);
+  if (data.length === 0) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty">Sin movimientos</div></td></tr>'; return; }
+  tbody.innerHTML = data.map(r => `
+    <tr>
+      <td class="mono" style="font-size:11px;">${fmt(r[0])}</td>
+      <td>${r[1]}</td>
+      <td>${typeBadge(r[2])}</td>
+      <td class="mono">${r[3]}</td>
+      <td>${r[4]}</td>
+      <td>${r[5]||'-'}</td>
+      <td style="color:var(--muted);font-size:12px;">${r[6]||'-'}</td>
+    </tr>`).join('');
+}
+
+// ---- INIT ----
+loadUsuarios();
+</script>
+</body>
+</html>
